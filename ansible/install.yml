@@ -7,7 +7,9 @@
     docker_user: "{{ ansible_user }}"
 
   tasks:
+    # --------------------
     # System preparation
+    # --------------------
     - name: Update apt cache
       apt:
         update_cache: yes
@@ -23,7 +25,9 @@
           - software-properties-common
         state: present
 
-    # Docker installation 
+    # --------------------
+    # Docker installation
+    # --------------------
     - name: Add Docker GPG key
       apt_key:
         url: https://download.docker.com/linux/ubuntu/gpg
@@ -56,20 +60,23 @@
         state: started
         enabled: yes
 
+    # --------------------
     # Jenkins installation
-    - name: Install Java (Jenkins dependency)
+    # --------------------
+    - name: Install Java 17 (required by Jenkins)
       apt:
-        name: openjdk-11-jdk
+        name: openjdk-17-jdk
         state: present
 
-    - name: Add Jenkins GPG key
-      apt_key:
-        url: https://pkg.jenkins.io/debian-stable/jenkins.io.key
-        state: present
+    - name: Add Jenkins GPG key (new location)
+      get_url:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+        dest: /usr/share/keyrings/jenkins-keyring.asc
+        mode: '0644'
 
     - name: Add Jenkins repository
       apt_repository:
-        repo: "deb https://pkg.jenkins.io/debian-stable binary/"
+        repo: "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/"
         state: present
         filename: jenkins
 
@@ -78,6 +85,9 @@
         name: jenkins
         state: present
         update_cache: yes
+
+    - name: Reload systemd
+      command: systemctl daemon-reexec
 
     - name: Ensure Jenkins directory permissions
       file:
@@ -94,13 +104,21 @@
         line: "HTTP_PORT={{ jenkins_port }}"
         backup: yes
 
-    - name: Restart Jenkins to apply changes
+    - name: Start and enable Jenkins
       systemd:
         name: jenkins
-        state: restarted
+        state: started
         enabled: yes
 
+    # --------------------
     # Post-install verification
+    # --------------------
+    - name: Wait for Jenkins to start
+      wait_for:
+        port: "{{ jenkins_port }}"
+        delay: 10
+        timeout: 60
+
     - name: Get Jenkins initial admin password
       command: cat /var/lib/jenkins/secrets/initialAdminPassword
       register: jenkins_admin_pw
@@ -109,7 +127,7 @@
     - name: Show connection information
       debug:
         msg: |
-          Jenkins successfully installed!
+          ✅ Jenkins successfully installed!
           Access URL: http://{{ ansible_host }}:{{ jenkins_port }}
           Initial admin password: {{ jenkins_admin_pw.stdout }}
           Docker installed for user: {{ docker_user }}
