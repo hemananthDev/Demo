@@ -23,7 +23,7 @@
           - software-properties-common
         state: present
 
-    # Docker installation
+    # Docker installation 
     - name: Add Docker GPG key
       apt_key:
         url: https://download.docker.com/linux/ubuntu/gpg
