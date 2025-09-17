@@ -1,65 +1,115 @@
 ---
-- name: Kubernetes Master Node - Installation Phase Only
+- name: Install Jenkins and Docker on Ubuntu
   hosts: all
-  become: true
+  become: yes
+  vars:
+    jenkins_port: 8080
+    docker_user: "{{ ansible_user }}"
+
   tasks:
-
-    - name: Remove broken kubernetes.list file if it exists
-      file:
-        path: /etc/apt/sources.list.d/kubernetes.list
-        state: absent
-
-    - name: Update apt cache and install base packages
+    # System preparation
+    - name: Update apt cache
       apt:
         update_cache: yes
-        name:
-          - apt-transport-https
-          - ca-certificates
-          - curl
-          - gnupg
-          - lsb-release
-        state: present
+        cache_valid_time: 3600
 
-    - name: Install Docker
+    - name: Install base dependencies
       apt:
-        name: docker.io
+        name:
+          - curl
+          - wget
+          - gnupg2
+          - ca-certificates
+          - software-properties-common
         state: present
 
-    - name: Enable and start Docker
+    # Docker installation
+    - name: Add Docker GPG key
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Add Docker repository
+      apt_repository:
+        repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+        state: present
+        filename: docker-ce
+
+    - name: Install Docker packages
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+        state: present
+        update_cache: yes
+
+    - name: Add user to docker group
+      user:
+        name: "{{ docker_user }}"
+        groups: docker
+        append: yes
+
+    - name: Start and enable Docker
       systemd:
         name: docker
-        enabled: true
         state: started
+        enabled: yes
 
-    - name: Add Kubernetes GPG key
-      apt_key:
-        url: https://packages.cloud.google.com/apt/doc/apt-key.gpg
-        state: present
-
-    - name: Add Kubernetes APT repository (with trusted flag)
-      apt_repository:
-        repo: "deb [trusted=yes] https://apt.kubernetes.io/ kubernetes-xenial main"
-        state: present
-        filename: kubernetes
-
-    - name: Update apt cache after adding Kubernetes repo
+    # Jenkins installation
+    - name: Install Java (Jenkins dependency)
       apt:
+        name: openjdk-11-jdk
+        state: present
+
+    - name: Add Jenkins GPG key
+      apt_key:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io.key
+        state: present
+
+    - name: Add Jenkins repository
+      apt_repository:
+        repo: "deb https://pkg.jenkins.io/debian-stable binary/"
+        state: present
+        filename: jenkins
+
+    - name: Install Jenkins
+      apt:
+        name: jenkins
+        state: present
         update_cache: yes
 
-    - name: Install kubelet, kubeadm, kubectl
-      apt:
-        name:
-          - kubelet
-          - kubeadm
-          - kubectl
-        state: present
-        allow_downgrade: yes
+    - name: Ensure Jenkins directory permissions
+      file:
+        path: /var/lib/jenkins
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: '0755'
 
-    - name: Hold Kubernetes packages
-      apt:
-        name:
-          - kubelet
-          - kubeadm
-          - kubectl
-        state: present
-        mark: hold
+    - name: Configure Jenkins port
+      lineinfile:
+        path: /etc/default/jenkins
+        regexp: '^HTTP_PORT='
+        line: "HTTP_PORT={{ jenkins_port }}"
+        backup: yes
+
+    - name: Restart Jenkins to apply changes
+      systemd:
+        name: jenkins
+        state: restarted
+        enabled: yes
+
+    # Post-install verification
+    - name: Get Jenkins initial admin password
+      command: cat /var/lib/jenkins/secrets/initialAdminPassword
+      register: jenkins_admin_pw
+      changed_when: false
+
+    - name: Show connection information
+      debug:
+        msg: |
+          Jenkins successfully installed!
+          Access URL: http://{{ ansible_host }}:{{ jenkins_port }}
+          Initial admin password: {{ jenkins_admin_pw.stdout }}
+          Docker installed for user: {{ docker_user }}
