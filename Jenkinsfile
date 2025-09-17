@@ -16,7 +16,7 @@ pipeline {
     stage('Run Ansible Playbook') {
       steps {
         withEnv(["ANSIBLE_HOST_KEY_CHECKING=False"]) {
-          withCredentials([sshUserPrivateKey(credentialsId: 'EKS_SSH_Key', keyFileVariable: 'KEYFILE')]) {
+          withCredentials([sshUserPrivateKey(credentialsId: 'DemoEc2Key', keyFileVariable: 'KEYFILE')]) {
             sh '''
               cp $KEYFILE .ssh_key
               chmod 600 .ssh_key
