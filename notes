@@ -1,0 +1,46 @@
+HEMANANTH U
+AI Automation & Cloud Workflow Engineer
+Chennai, Tamil Nadu | +91 9952630181 | hemananthu.13@gmail.com
+LinkedIn | GitHub
+
+PROFESSIONAL SUMMARY
+AI Automation and Cloud Workflow Engineer with hands-on experience building Generative AI-powered insurance solutions using Amazon Quick frameworks. Skilled in designing document-processing workflows, AI-assisted automation pipelines, and serverless cloud-based systems on AWS. 
+Experienced in integrating AI agents, workflow orchestration, and cloud-native automation for document-heavy business processes. AWS-certified professional with strong interest in intelligent automation, AI workflow systems, and cloud-native application development
+
+PROFESSIONAL EXPERIENCE
+Virtusa Consulting Services Pvt. Ltd – Chennai, India
+AI Automation & Cloud Workflow Engineer | Mar 2024 – Present
+Built Generative AI-powered insurance claim workflows using Amazon Quick Automation for motor and commercial insurance use cases.
+Designed multi-stage automation flows involving document analysis, damage assessment, policy validation, and AI-assisted decision generation.
+Developed serverless AWS workflows utilizing Amazon S3 and AWS Lambda for automated claims processing and workflow monitoring.
+Created an administration dashboard supporting secure file uploads, workflow telemetry, and automated report retrieval.
+
+Production Support Engineer | Jan 2024 – Mar 2024
+Managed large-scale ETL file ingestion and transformation workflows, maintaining high data accuracy and SLA adherence.
+Automated operational tracking with Excel dashboards and resolved production job failures via root cause analysis.
+
+TECHNICAL SKILLS
+AI & Automation: Amazon Quick, Gen-AI Workflows, Intelligent Document Processing, Agent Orchestration, Prompt Engineering.
+Cloud & AWS: S3, Lambda, API Gateway, IAM, CloudWatch, Serverless Architecture.
+Development & Tools: Python, REST API Integrations, FastAPI (Foundational), Git/GitHub, Docker (Basic Exposure), Jenkins (Basic Exposure), Postman, Ansible 
+
+KEY PROJECTS
+Commercial Insurance Claims Automation Platform
+• Developed an AI-powered commercial insurance claims workflow utilizing Amazon Quick Automation framework and AWS cloud services.
+• Designed automation pipelines integrating policy analysis, damage assessment, IoT-based fraud validation, and AI-assisted claim decision generation.
+• Built cloud-based workflows utilizing Amazon S3 storage, AI agents, and automated report-generation pipelines.
+• Developed a claims administration dashboard supporting file uploads, real-time status tracking, and automated report retrieval.
+• Integrated workflow telemetry and external status synchronization mechanisms for monitoring claim-processing stages.
+• Participated in designing secure file-processing workflows with controlled access handling and document archival mechanisms.
+
+Motor Insurance Claim Processing System
+• Developed an AI-driven motor insurance claims workflow using Amazon Quick Flow for automated vehicle damage analysis and policy validation.
+• Built automation pipelines for document processing, damage assessment, repair estimation, and settlement recommendation generation.
+• Integrated AI-assisted review workflows with human validation checkpoints for quality assurance and decision refinement.
+• Designed automated notification and report-generation workflows for customer communication processes.
+
+Infrastructure Automation (CI/CD): Automated EC2 provisioning and app deployment using Jenkins, Ansible, GitHub Webhooks, and Docker.
+
+CERTIFICATIONS & EDUCATION
+AWS Certified: Solutions Architect (Assoc), Data Engineer (Assoc), AI Practitioner.
+B.E. Robotics & Automation | Sri Ramakrishna Engineering College | 2023
