@@ -1,0 +1,357 @@
+Professional Background
+Professional experience involves engineering Generative AI solutions, primarily utilizing Amazon Quick and the Quick Automation framework to architect automated insurance claim processing systems.
+Project: Motor Insurance Claiming
+This was the first solution I was tasked to create within Amazon Quick, specifically utilizing Quick flow. The following documentation explains the end-to-end workflow of the Insurance Claim Processing System.
+System Overview
+The Motor Insurance Claiming System is an automated end-to-end workflow designed for vehicle claims. The architecture leverages AI-powered analysis for document processing and computer vision assessment, supported by human oversight to ensure technical accuracy.
+2. Claims Process Workflow
+The system is structured into sequential phases as detailed below:
+Phase 1: Initial Submission (Document Collection)
+Step: Document Upload
+Description: The initial step where all claim materials (PDF documents, photos, policy details) are submitted as a single input.
+Output: Claim materials are validated and prepared for subsequent assessment.
+Phase 2: Technical Assessment (Damage Analysis)
+Step: Vehicle Damage Assessment
+Description: AI-powered analysis involving document rendering and computer vision to detect impact severity.
+Assessment Scope: Structural damage, engine bay integrity, and distinction between fresh and pre-existing damage.
+Output: Formal damage assessment report with embedded visual evidence.
+Phase 3: Policy Review (Verification)
+Step: Policy Analysis
+Description: Verification of coverage scope, deductibles, and exclusions based on non-image policy data.
+Analysis Scope: Evaluation of coverage limits, deductibles, exclusions, and policy validity.
+Output: Policy analysis report confirming coverage validity.
+Phase 4: Financial Projection
+Step: Repair Cost Estimation
+Description: Market-based analysis to project repair costs, including labor and parts.
+Cost Components: Itemized parts replacement, labor hours, market rates, and material costs.
+Output: Structured cost range report categorized by components.
+Phase 5: Automated Determination
+Step: Initial Claim Decision
+Logic: Claims are classified as Totaled (if >75% value), Standard, or Invalid.
+Output: Formal declarative initial claim decision report.
+Phase 6: Human Oversight (Quality Control)
+Step: Review Comments
+Description: First human-in-the-loop checkpoint for reviewing automated outcomes.
+Output: Refined feedback for final decision processing.
+Phase 7: Decision Finalization
+Step: Updated Decision Report
+Description: Integrates reviewer feedback into the final report. If no changes are flagged, the initial decision is validated.
+Output: Finalized decision report reflecting human expertise.
+Phase 8: Final Authorization
+Step: Approval/Denial
+Description: Second human checkpoint for binary "Accepted" or "Declined" status.
+Output: Final claim processing authorization.
+Phase 9: Logistics Coordination
+Step: Garage Recommendation
+Description: Identifies nearest available repair facilities based on claimant address.
+Output: Facility detail report or declination notice.
+Phase 10: Client Communication
+Step: Notification Email
+Description: Generation of professional notification including settlement rationale and next steps.
+Output: Complete customer communication package.
+3. Core System Components
+Technical Architecture: Specialized AI agents for core tasks, integrated knowledge bases, and image processing.
+Quality Assurance: Dual human review, automated validation, and a full audit trail for decision tracking.
+Integration: Advanced document processing (PDF rendering) and automated communication systems.
+
+Project: Commercial Insurance Claiming
+Building upon the motor insurance project, this represents my second use case, developed utilizing the Quick Automation framework. This solution involves higher complexity and a broader scope than the previous initiative. The following documentation is bifurcated into infrastructural specifications and automation workflows.
+
+Infrastructural Specifications:
+Claims Admin Dashboard
+An integrated insurance claims management interface featuring real-time state tracking, multi-format file uploads, and automated reporting.
+1. Quick Start Guide
+python3 run.py
+Deployment Access: http://localhost:3000
+2. System Features
+Claims CRUD: Comprehensive capabilities to create, retrieve, and delete claim records.
+File Uploads: Support for policy documentation, claim-related imagery, and IOT data streams.
+Real-time State Tracking: Live telemetry and log updates ingested from external automation agents.
+Output Generation: Automated PDF report synthesis with native in-browser viewing support.
+UI Customization: Native dark mode toggle for enhanced user accessibility.
+Data Management: Sortable data tables with header-based filtering logic.
+3. Technical Architecture
+Frontend Stack: React 19, Vite 8, Tailwind CSS 4, and Recharts for data visualization.
+Backend Services: AWS Lambda (Python 3.12, FastAPI + Mangum) orchestrated via API Gateway.
+Data Storage: Amazon S3 utilizing CSV-based database structures and object storage.
+Deployment Pipeline: AWS CodeDeploy with Docker containerization and Nginx web server.
+4. System Workflow
+Browser → Local Server (port 3000) → API Gateway → Lambda → S3
+API Gateway Endpoint: https://d79ndbwh46.execute-api.us-east-1.amazonaws.com/prod
+Lambda Function: hcpdevfnols3
+S3 Storage Bucket: hcpdev-claims
+Conversion Service: hcpdevmdtopdfconvertor (S3 trigger-based conversion)
+5. API Reference
+For a comprehensive endpoint analysis, refer to API_DOCUMENTATION.md.
+6. External Agent Integration
+Automated agents may synchronize claim states via the following protocol:
+POST /claim/{claim_id}
+{"log": "Integration status message"}
+The frontend maintains a loading state until the status log confirms "Report is Available".
+API Documentation
+Base URL Path: https://d79ndbwh46.execute-api.us-east-1.amazonaws.com/prod
+Requests are routed via AWS API Gateway to the hcpdevfnols3 Lambda function. Persistence is maintained in a CSV-structured database on Amazon S3.
+
+Core Claims Operations (CRUD)
+GET /claim
+Retrieves a comprehensive list of claims from the S3-hosted CSV database.
+Standard Response Schema:
+{
+  "claims": [
+    {
+      "claim_id": "CLM-1001",
+      "status": "Approved",
+      "upload_date": "2026-04-29 10:14:50",
+      "file_name": "CLM-1001_policy.pdf",
+      "folder": "output",
+      "policy_number": "PN-2004-25-0098987",
+      "client_name": "Reedy Creek Energy Services",
+      "product": "General Liability",
+      "effective_date": "11-14-2025",
+      "broker": "Aon",
+      "priority": "P3",
+      "claim_adjustor": "10989 - Jim Wilson",
+      "log": "Report is Available"
+    }
+  ],
+  "count": 5
+}
+
+GET /claim/{claim_id}
+Retrieves detailed telemetry for a specific claim identified by ID.
+Response:
+{
+  "claim": { ... }
+}
+Error Handling (404 Not Found):
+{"detail": "Claim CLM-XXXX not found."}
+
+PUT /claim/{claim_id}
+Initializes a new claim record. Request will be rejected if the ID already exists.
+Request Payload:
+{
+  "status": "In Review",
+  "upload_date": "2026-05-06 12:25:26",
+  "file_name": "CLM-326938_policy.pdf",
+  "folder": "policy",
+  "policy_number": "PN-2004-25-0098987",
+  "client_name": "Raymond James Solutions",
+  "product": "Commercial Property",
+  "effective_date": "05-06-2025",
+  "broker": "Aon",
+  "priority": "P0",
+  "claim_adjustor": "18975 - Mary Thomas"
+}
+Success Response (201 Created):
+{"message": "Claim created.", "claim": { ... }}
+Conflict Error (409 Conflict):
+{"detail": "Claim CLM-XXXX already exists. Use POST to update."}
+
+POST /claim/{claim_id}
+Modifies existing claim data. Supports delta updates for specified fields.
+Status Update Example:
+{"status": "Approved"}
+Log Sync (Agent Integration):
+{"log": "Report is Available"}
+Deletion Directive:
+{"_action": "delete"}
+Acknowledgement (200 OK):
+{"message": "Claim updated.", "claim": { ... }}
+
+DELETE /claim/{claim_id}
+Alternative method for claim removal from the database.
+Response:
+{"message": "Claim CLM-XXXX deleted."}
+
+File Management Operations
+POST /claims
+Facilitates the upload of claim assets (policies, images, or IOT logs) to secure S3 storage.
+Upload Request:
+{
+  "folder": "policy",
+  "photo": "<base64-encoded-file-content>",
+  "fileName": "CLM-1001_policy.pdf",
+  "contentType": "application/pdf"
+}
+Storage Directories: policy, images, iot
+Response (201 Created):
+{"message": "File uploaded successfully.", "key": "input/policy/CLM-1001_policy.pdf"}
+
+GET /claims
+Lists available S3 objects with optional directory filtering.
+Query Filtering: folder (policy, images, or output)
+Asset Listing Response:
+{
+  "files": [
+    {
+      "name": "CLM-1001_policy.pdf",
+      "path": "policy/CLM-1001_policy.pdf",
+      "folder": "policy",
+      "size": 109787,
+      "lastModified": "2026-04-28T09:54:30+00:00",
+      "downloadUrl": "https://..."
+    }
+  ],
+  "count": 7
+}
+
+GET /claims/{claim_id}?folder=output
+Generates a temporary presigned URL for downloading final assessment reports.
+Download Link Response:
+{
+  "claimId": "CLM-1001",
+  "fileName": "CLM-1001_report_approved.pdf",
+  "downloadUrl": "https://hcpdev-claims.s3.amazonaws.com/..."
+}
+
+Security and Compliance Architecture
+SSRF Mitigation: Proxy mechanisms are strictly whitelisted to validated S3 hosts.
+Path Validation: Resolve path validation ensures static asset serving remains within the dist/ directory.
+Inbound Limits: 10MB per-file upload threshold and 50MB aggregate proxy request limit.
+Sanitization: Automatic stripping of path separators, null bytes, and CSV formula characters.
+Protocol Headers: Implementation of X-Content-Type, X-Frame-Options, and Referrer-Policy.
+Strategic Technical Constraints
+Authentication Layer: Transition from open access to AWS Cognito/Authorizers recommended.
+CORS Policy: Implementation of domain-restricted origin filtering for production.
+Data Concurrency: Consideration of DynamoDB migration for record locking capability.
+Audit Logging: Integration of CloudWatch structured logging for compliance tracking.
+Pagination Logic: Required implementation prior to dataset exceeding 100 records.
+
+
+
+Automation Workflow:
+Commercial Claims Automation Workflow
+Overview
+This intelligent automation system processes commercial property insurance claims by leveraging AI agents to analyze policy documents, damage images, and IoT sensor data, ultimately generating automated claim decisions. The entire process is orchestrated via AWS S3 storage.
+High-Level Architecture
+The automation follows a linear, sequential workflow with 10 major steps:
+
+File Detection &rarr; File Retrieval &rarr; Analysis &rarr; Archival &rarr; Decision Generation &rarr; Report Submission
+Key Technologies:
+AWS S3: File storage and retrieval
+AI Agents: Document analysis and decision-making
+HTTP APIs: Status logging to external system
+File Processing: PDF and text file handling
+Detailed Step-by-Step Breakdown
+Step 1: Conditional Entry Check
+An AI agent checks the S3 input path (s3://hcpdev-claims/input/policy/) for new files. If files are present, the workflow proceeds; otherwise, it terminates. This prevents the automation from running when no work is pending.
+Step 2: Initialize Status Messages
+Five predefined log messages are prepared for external status tracking via HTTP POST calls throughout the workflow:
+"Identifying and locating the required files"
+"Retrieving the pertinent documents"
+"Analyzing the gathered files"
+"Generating the final report"
+"Report is Available"
+Step 3: List Input Files
+Parallel S3 list operations discover all files across the three input folders: input/policy/, input/images/, and input/IOT Data/.
+Step 4: Select Files (FIFO)
+AI agents identify the oldest file (First In, First Out - FIFO) from each category (policy, image, IOT) to ensure claims are processed sequentially.
+Step 5: Download and Extract Claim ID
+The policy PDF, image PDF, and IOT sensor data are downloaded from S3. An AI agent extracts the unique Claim ID, which is embedded in the filenames, for process tracking.
+Step 6: Log Status and Delete Input Files
+Log message #1 ("Identifying and locating...") is sent to the external API. The processed files (policy, image, IOT) are then deleted from their respective input/ folders to ensure idempotency and prevent reprocessing.
+Step 7: Archive Source Documents
+Log message #2 ("Retrieving the pertinent documents") is sent. All original files are archived to the archive/ folder for compliance and audit trail, using the naming convention {ClaimID}_{type}.pdf.
+Step 8: Multi-Stage AI Analysis (Core Intelligence)
+Log message #3 ("Analyzing the gathered files") is sent, initiating the core intelligence pipeline:
+Policy Analysis Agent: Analyzes the policy PDF to generate a Policy Analysis Report, covering identification, property details, coverage limits, deductibles, exclusions, and endorsements.
+Image Analysis Agent: Processes the image PDF to create an Image Analysis Report, assessing damage indicators (e.g., waterlines, hail), structural movement, and damage classification.
+Repair Cost Estimation Agent: Uses the Image Analysis Report to project restoration costs, including costing methodology, material, labor, structural reinforcement, and site preparation costs.
+Initial Claim Decision Agent (The Decision Engine): Consumes the Policy Analysis, Image Analysis, Cost Estimation reports, and IOT data to produce the final Initial Claim Decision Report. This agent validates coverage, aligns damage with causes, detects fraud via IOT cross-referencing, classifies the loss (Total, Standard, Invalid), calculates the financial settlement, and enforces policy limits.
+Log message #4 ("Generating the final report") is sent upon completion of the analysis phase.
+Step 9: Final Report Generation and Submission
+An agent reads the Initial Claim Decision Report to extract the final status ("approved" or "declined"). The decision report is converted to a text file and uploaded to the S3 output/ folder using the naming convention output/{ClaimID}_report_{status}.md. Log message #5 ("Report is Available") is sent to finalize the process.
+Data Flow Diagram
+
+S3 Input Folders
++-- input/policy/*.pdf
++-- input/images/*.pdf
++-- input/IOT Data/*.pdf
+         &darr;
+    [File Detection]
+         &darr;
+    [Download Files]
+         &darr;
+    [Extract Claim ID]
+         &darr;
++-----------------------------+
+|   Analysis Pipeline         |
+|-----------------------------|
+| 1. Policy Analysis      &rarr; PolicyAnalysis_report
+| 2. Image Analysis       &rarr; ImageAnalysis_report
+| 3. Cost Estimation      &rarr; CostEstimation_report
+| 4. Fraud Detection      &rarr; (integrated in decision)
+| 5. Claim Decision       &rarr; InitialClaimDecision_report
++-----------------------------+
+         &darr;
+    [Generate Report File]
+         &darr;
+S3 Output Folder
++-- output/{ClaimID}_report_{status}.md
+ 
+S3 Archive Folders
++-- archive/policy/{ClaimID}_policy.pdf
++-- archive/images/{ClaimID}_image.pdf
++-- archive/IOT Data/{ClaimID}_IOT.pdf
+
+Technical Components
+1. AWS S3 Integration
+Target Bucket: hcpdev-claims
+S3 Operations: ListObjects, DownloadFile, DeleteObject, UploadFile
+Folder Structure: input/ (Incoming files), archive/ (Historical records), output/ (Final reports)
+2. AI Agents
+The workflow involves 10 AI agent calls: 1 file existence checker, 3 file selectors, 1 claim ID extractor, 3 document analyzers (policy, image, cost), 1 decision maker, and 1 status extractor. All agents use {"mode": "pro"}.
+3. HTTP API Integration
+External Logging System Base URL: https://xzr3qjgtof6xo72dkiqpcwbmx40rxfdd.lambda-url.us-east-1.on.aws/claim/
+Method: POST
+Body: {"log": "<status_message>"}
+Called 5 times for progress tracking.
+4. File Processing
+Input Formats: PDF files
+Output Format: Markdown (.md) text files
+Workflow Characteristics
+Strengths
+Comprehensive Analysis: Multi-dimensional evaluation (policy, visual, financial, fraud).
+Audit Trail: Complete archival of source documents.
+Progress Tracking: Real-time status updates via HTTP API.
+FIFO Processing: Oldest files processed first ensures fairness.
+Fraud Detection: IoT data cross-verification adds security layer.
+Structured Output: Markdown reports are human-readable and machine-parseable.
+Design Patterns
+Sequential Processing: Each step depends on previous steps.
+Separation of Concerns: Each step has a single, clear responsibility.
+AI-Driven Intelligence: Complex decisions delegated to AI agents.
+Idempotency: Files deleted after processing prevents duplicate processing.
+Observability: External logging provides monitoring capability.
+Potential Considerations
+No Error Handling: The entire automation stops if any step fails.
+Single File Processing: Processes one claim at a time (not batch).
+Synchronous Flow: Each step waits for previous to complete.
+Hard-coded Values: Bucket names and URLs are embedded in code.
+No Retry Logic: Failed operations don't automatically retry.
+Business Logic
+Claim Decision Criteria
+Total Loss: Repair cost > 75% of Replacement Cost Value. Payout is the policy limit (maximum coverage).
+Standard Claim: Repair cost &le; 75% of RCV. Payout is the repair cost minus the deductible.
+Invalid Claim: Damage falls under exclusions. Payout is $0 (denied).
+Fraud Detection
+The system detects fraud by cross-referencing reported damages with IoT sensor data, identifying inconsistencies, and flagging potential misrepresentation.
+Execution Flow Summary
+Check if files exist in S3.
+List all files in three input folders.
+Select oldest file from each folder.
+Download the three files.
+Extract Claim ID from filenames.
+Delete files from input folders.
+Archive files to permanent storage.
+Analyze policy document &rarr; coverage report.
+Analyze damage images &rarr; structural assessment.
+Estimate repair costs &rarr; financial report.
+Decide claim outcome &rarr; decision report (with fraud check).
+Create a text file from a decision report.
+Upload the final report to the output folder.
+Log progress at 5 key milestones.
+Total Processing Time: Typically 2&ndash;5 minutes per claim, dependent on AI agent response times.
+The system provides a robust adjudication framework combining document intelligence, computer vision, and fraud detection to automate high-fidelity claim determinations.
+
+
